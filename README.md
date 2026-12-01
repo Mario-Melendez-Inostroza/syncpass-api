@@ -250,7 +250,7 @@ Variables (solo los nombres; los valores van en tu `.env`, que **no se sube a Gi
 ## Detalle de las pruebas
 
 ```
-./gradlew.bat clean build      # 217 pruebas, 0 fallos
+./gradlew.bat clean build      # 297 pruebas, 0 fallos
 ```
 
 Sin Docker ni red: H2 en modo PostgreSQL y un `JwtDecoder` simulado. Cubren el contrato JSON de cada endpoint, la
