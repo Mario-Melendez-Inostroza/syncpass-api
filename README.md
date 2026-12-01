@@ -182,7 +182,7 @@ Todas las respuestas correctas vienen en `{success, data, message, timestamp}`; 
 | `POST /api/auth/registro-asistente` | público | El asistente crea su cuenta (correo, contraseña y tipo). Queda en el grupo ASISTENTE y con un código sintético `REG-XXXXXXXX`; la base **no** guarda su correo ni su nombre |
 | `GET /api/mi/perfil` · `GET /api/mi/talleres` | ASISTENTE | Mi código y QR; talleres próximos con cupos disponibles y si ya estoy inscrito |
 | `POST/DELETE /api/mi/talleres/{id}/inscripcion` | ASISTENTE | Inscribirme o cancelar (409 si ya estaba inscrito, no hay cupos o el taller ya ocurrió) |
-| `POST /api/auth/registro` | público* | Auto-registro (rol MONITOR). *No se publica en API Gateway sin token |
+| `POST /api/auth/registro` | COORDINADOR | Crea una cuenta del equipo (rol MONITOR). Antes era pública; ahora exige el token de un coordinador, y además no se publica en API Gateway |
 | `GET /api/sync/catalogo?desde=` | autenticado | Proyectos, eventos y asistentes; `desde` = `servidorEn` anterior (incremental) |
 | `POST /api/sync/asistentes` | autenticado | Alta de asistentes llegados **sin inscripción previa** (por lotes, idempotente) |
 | `POST /api/sync/asistencias` | autenticado | Marcaciones de asistencia (por lotes, idempotente) |
@@ -250,7 +250,7 @@ Variables (solo los nombres; los valores van en tu `.env`, que **no se sube a Gi
 ## Detalle de las pruebas
 
 ```
-./gradlew.bat clean build      # 201 pruebas, 0 fallos
+./gradlew.bat clean build      # 297 pruebas, 0 fallos
 ```
 
 Sin Docker ni red: H2 en modo PostgreSQL y un `JwtDecoder` simulado. Cubren el contrato JSON de cada endpoint, la
@@ -276,11 +276,11 @@ Los secretos viven solo en `/etc/syncpass/syncpass.env` (root, `chmod 600`) dent
 
 - **Nunca** se versionan `.env`, `*.pem` ni claves (`.gitignore`). Si un secreto se filtra: rotarlo, no solo borrarlo.
 - El token se valida contra el *issuer* del User Pool; los roles salen de `cognito:groups`.
-- Pendiente conocido: no se valida el `aud`/`token_use`, así que un *id token* también se acepta como credencial.
+- **Solo se aceptan *access tokens*** de Cognito emitidos para el App Client de esta API (`AccessTokenValidator`): se exige `token_use=access` y `client_id` igual a `AWS_COGNITO_CLIENT_ID`. Un *id token* o un token de otra aplicación responde 401. (El access token de Cognito no lleva `aud`; su equivalente es `client_id`.) Hay una prueba con tokens firmados de verdad (`TokensRealesIntegracionTest`).
 - `/api/sync/**` y `/api/notificar` son solo de MONITOR y COORDINADOR: una cuenta de asistente recibe 403.
 - `/api/auth/registro-asistente` es pública a propósito y solo puede crear el rol ASISTENTE (lo fija el servidor).
-- `/api/auth/registro` crearía cuentas MONITOR sin control; por eso no se expone en API Gateway sin token y las cuentas
-  las crea el equipo de coordinación.
+- `/api/auth/registro` crea cuentas MONITOR: **exige el token de un COORDINADOR** (y además no se expone en API Gateway). Antes era
+  pública a nivel de código, de modo que quien llegara a la EC2 sin pasar por el Gateway podía crear cuentas sin control.
 
 ## Límites conocidos
 

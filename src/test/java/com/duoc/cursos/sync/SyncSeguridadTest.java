@@ -221,20 +221,17 @@ class SyncSeguridadTest {
     }
 
     @Test
-    @DisplayName("Registro y health son públicos, aunque lleguen con un Bearer caducado")
-    void rutasPublicas() throws Exception {
-        Usuario u = new Usuario();
-        u.setId("sub-nuevo");
-        u.setEmail("usuario.prueba@example.com");
-        u.setNombre("Usuario Prueba");
-        u.setRoles(Set.of("MONITOR"));
-        when(authService.registrar(anyString(), anyString(), anyString())).thenReturn(u);
-
-        llamar(postJson("/api/auth/registro",
-                "{\"email\":\"usuario.prueba@example.com\",\"password\":\"Password-de-prueba-1!\",\"nombre\":\"Usuario Prueba\"}"),
-                null).andExpect(status().isOk());
+    @DisplayName("Health es público aunque llegue con un Bearer caducado; el registro de cuentas del equipo YA NO es público")
+    void rutasPublicasYRegistroCerrado() throws Exception {
         llamar(get("/api/health"), null).andExpect(status().isOk());
         llamar(get("/api/health"), "tok-expirado").andExpect(status().isOk());
+
+        // /api/auth/registro crea cuentas MONITOR: antes era público. Ahora exige un COORDINADOR (ver RegistroEquipoSeguridadTest).
+        String cuerpo = "{\"email\":\"usuario.prueba@example.com\",\"password\":\"Password-de-prueba-1!\",\"nombre\":\"Usuario Prueba\"}";
+        llamar(postJson("/api/auth/registro", cuerpo), null).andExpect(status().isUnauthorized());
+        llamar(postJson("/api/auth/registro", cuerpo), "tok-expirado").andExpect(status().isUnauthorized());
+        llamar(postJson("/api/auth/registro", cuerpo), "tok-usuario").andExpect(status().isForbidden());
+        verify(authService, never()).registrar(anyString(), anyString(), anyString());
     }
 
     // ------------------------------------------------------------------ validación del lote (envoltorio)
