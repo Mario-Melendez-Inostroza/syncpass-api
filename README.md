@@ -251,7 +251,8 @@ Variables (solo los nombres; los valores van en tu `.env`, que **no se sube a Gi
 ## Detalle de las pruebas
 
 ```
-./gradlew.bat clean build      # 297 pruebas, 0 fallos
+./gradlew.bat clean build      # 297 pruebas, 0 fallos; falla si la cobertura de líneas baja del 20 % (JaCoCo)
+# Reporte HTML: build/reports/jacoco/test/html/index.html (hoy: 80 % de líneas, 85 % de instrucciones, 72 % de ramas)
 ```
 
 Sin Docker ni red: H2 en modo PostgreSQL y un `JwtDecoder` simulado. Cubren el contrato JSON de cada endpoint, la
