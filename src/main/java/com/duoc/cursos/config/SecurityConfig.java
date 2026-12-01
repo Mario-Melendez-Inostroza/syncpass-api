@@ -1,5 +1,6 @@
 package com.duoc.cursos.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -8,6 +9,11 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.jwt.SupplierJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
@@ -30,6 +36,9 @@ public class SecurityConfig {
     /** Prefijo que Spring exige para hasRole(...): hasRole("COORDINADOR") busca la authority ROLE_COORDINADOR. */
     static final String PREFIJO_ROL = "ROLE_";
 
+    /** Alta de cuentas del equipo. Es la única ruta de /api/auth/ que exige un token. */
+    static final String RUTA_REGISTRO_EQUIPO = "/api/auth/registro";
+
     private final CorsProperties corsProperties;
 
     public SecurityConfig(CorsProperties corsProperties) {
@@ -44,6 +53,10 @@ public class SecurityConfig {
             // Sin sesión: cada petición lleva su JWT. Evita crear JSESSIONID.
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(authz -> authz
+                // Crea cuentas del equipo (rol MONITOR): solo un COORDINADOR autenticado. Debe ir ANTES del permitAll de
+                // /api/auth/** (Spring usa la primera regla que coincide). Antes era pública: quien llegara a la EC2 sin pasar
+                // por API Gateway podía crear cuentas MONITOR sin control.
+                .requestMatchers(HttpMethod.POST, RUTA_REGISTRO_EQUIPO).hasRole("COORDINADOR")
                 .requestMatchers("/api/auth/**", "/api/health").permitAll()
                 // Quórum en vivo: vista de supervisión del Docente / Coordinador(a) de Proyecto (caso §3.1). Requiere el grupo
                 // COORDINADOR en el User Pool; si no existe, solo este endpoint responde 403.
@@ -75,6 +88,34 @@ public class SecurityConfig {
     }
 
     /**
+     * Decoder del JWT de Cognito: el mismo que configura Spring Boot a partir de las propiedades de resource server,
+     * más {@link AccessTokenValidator}, de modo que solo se aceptan access tokens emitidos para el App Client de esta API.
+     *
+     * <ul>
+     *   <li><b>Producción:</b> {@code issuer-uri}. Se resuelve de forma perezosa (primer uso), como lo hace Spring Boot, así
+     *       que no hace falta red para arrancar. Valida además el emisor ({@code iss}).</li>
+     *   <li><b>Pruebas:</b> {@code jwk-set-uri}. Un token mal formado se rechaza al parsearlo, antes de pedir las claves.</li>
+     * </ul>
+     */
+    @Bean
+    public JwtDecoder jwtDecoder(
+            @Value("${spring.security.oauth2.resourceserver.jwt.jwk-set-uri:}") String jwkSetUri,
+            @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri:}") String issuer,
+            @Value("${aws.cognito.client-id:}") String clientId) {
+        AccessTokenValidator soloAccessTokens = new AccessTokenValidator(clientId);
+        if (!jwkSetUri.isBlank()) {
+            NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(jwkSetUri).build();
+            decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefault(), soloAccessTokens));
+            return decoder;
+        }
+        return new SupplierJwtDecoder(() -> {
+            NimbusJwtDecoder decoder = NimbusJwtDecoder.withIssuerLocation(issuer).build();
+            decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefaultWithIssuer(issuer), soloAccessTokens));
+            return decoder;
+        });
+    }
+
+    /**
      * Ignora la cabecera Authorization en las rutas públicas (permitAll).
      *
      * Con el resource server activo, un Bearer caducado o corrupto se rechaza con 401 incluso en rutas
@@ -90,7 +131,7 @@ public class SecurityConfig {
 
     /** Debe coincidir con las rutas permitAll() de filterChain. */
     private static boolean esRutaPublica(String uri) {
-        return uri.startsWith("/api/auth/") || uri.equals("/api/health");
+        return (uri.startsWith("/api/auth/") && !uri.equals(RUTA_REGISTRO_EQUIPO)) || uri.equals("/api/health");
     }
 
     /**

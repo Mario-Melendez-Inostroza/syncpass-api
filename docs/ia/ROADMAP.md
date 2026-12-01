@@ -27,6 +27,6 @@ Leyenda: ✅ hecho y verificado con pruebas · 🟡 hecho, falta probar en dispo
 - ⬜ Horas de participación por estudiante y lista de quién asistió a cada evento (hoy solo conteos).
 - ⬜ Recuperar contraseña desde la web.
 - ⬜ Quórum mínimo visible en la app.
-- ⬜ Validar `aud` y `token_use` del token en el backend (hoy un *id token* también se acepta).
-- ⬜ Cerrar `/api/auth/registro` (crearía cuentas MONITOR sin control).
+- ✅ Validar `token_use` y `client_id` del token (el access token de Cognito no lleva `aud`): solo se aceptan access tokens de esta aplicación. 🟡 **Falta desplegar** el JAR nuevo en la EC2.
+- ✅ Cerrar `/api/auth/registro`: ahora exige un COORDINADOR. 🟡 **Falta desplegar** el JAR nuevo en la EC2.
 - ⬜ Propagar borrados del catálogo a los teléfonos ya sincronizados.
