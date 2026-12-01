@@ -150,7 +150,7 @@ Los tres mantenedores del coordinador se consumen desde la web y desde la app (p
 ## Pruebas y CI
 
 - **Pruebas:** `./gradlew.bat clean build`. Incluyen pruebas de cada capa: servicios, controllers con `MockMvc`, seguridad por
-  rol, migraciones y contrato JSON. Ver más abajo el detalle.
+  rol (incluida una **matriz de roles** que recorre las 24 rutas protegidas con 72 casos), tokens reales firmados contra un JWKS local, migraciones y contrato JSON: 297 pruebas, 0 fallos. Ver más abajo el detalle.
 - **GitHub Actions** (`.github/workflows/ci.yml`): en cada `push` a `main` y en cada Pull Request compila el proyecto con
   Java 21 y corre todas las pruebas. Si una falla, la PR sale en rojo antes de unirse.
 
@@ -220,6 +220,7 @@ sobre el esquema (`ddl-auto: none`):
 | `V2__esquema_syncpass.sql` | `proyectos`, `eventos`, `asistentes`, `asistencias`, `encuestas` |
 | `V3__asistentes_uuid.sql` | `asistentes.uuid` (opcional, único): clave de idempotencia del alta en terreno |
 | `V4__eventos_quorum_minimo.sql` | `eventos.quorum_minimo` (opcional): mínimo de asistentes para dar por cumplido el quórum |
+| `V5__cuenta_asistente_e_inscripciones.sql` | Cuenta del asistente, talleres e inscripciones con cupos |
 | `db/demo/R__datos_demo.sql` | Catálogo **ficticio**; solo con el perfil `demo` |
 
 Una base que ya tiene tablas y no tiene historial se **baselinea** en V1 y ejecuta solo lo posterior. Detalle y pasos
