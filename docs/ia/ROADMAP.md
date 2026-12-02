@@ -22,11 +22,13 @@ Leyenda: ✅ hecho y verificado con pruebas · 🟡 hecho, falta probar en dispo
 
 ## Pendiente
 
-- ⬜ Probar en teléfono real: asistente, mantenedores, ícono, migración de Room v1 → v2 y apariencia.
+- ⬜ Probar en teléfono real: asistente, mantenedores, ícono y apariencia (la migración de Room ya pasó en emulador).
 - ⬜ Medir las metas del caso (tiempo de registro, tasa de respuesta); hoy son objetivos.
-- ⬜ Horas de participación por estudiante y lista de quién asistió a cada evento (hoy solo conteos).
-- ⬜ Recuperar contraseña desde la web.
-- ⬜ Quórum mínimo visible en la app.
-- ✅ Validar `token_use` y `client_id` del token (el access token de Cognito no lleva `aud`): solo se aceptan access tokens de esta aplicación. 🟡 **Falta desplegar** el JAR nuevo en la EC2.
-- ✅ Cerrar `/api/auth/registro`: ahora exige un COORDINADOR. 🟡 **Falta desplegar** el JAR nuevo en la EC2.
+- ⬜ Horas de participación por estudiante (la lista de quién asistió ya existe en `GET /api/eventos/{id}/asistencias`; las horas necesitan decidir el modelo de datos).
+- ✅ Recuperar contraseña (`/api/auth/olvide-contrasena/*`, 8 pruebas; la pantalla está en la web). Sin probar contra el backend real: el estudiante decidió no hacerlo.
+- ✅ Quórum mínimo visible en la app.
+- ✅ Validar `token_use` y `client_id` del token (el access token de Cognito no lleva `aud`): solo se aceptan access tokens de esta aplicación. ✅ **Desplegado** en la EC2 el 1-dic (JAR anterior en `/opt/syncpass/syncpass.jar.anterior`).
+- ✅ Cerrar `/api/auth/registro`: ahora exige un COORDINADOR. ✅ **Desplegado** el 1-dic; sin token responde 401 por el Gateway.
+- ⬜ Puerto 8080 de la EC2 abierto al mundo (decisión: mantener la arquitectura del profesor; mejora futura: VPC Link). Ver `AUDITORIA_GENERAL.md` §9 ter.
+- ⬜ Un correo inexistente en la recuperación responde 404 (permite saber qué correos existen; riesgo bajo).
 - ⬜ Propagar borrados del catálogo a los teléfonos ya sincronizados.
