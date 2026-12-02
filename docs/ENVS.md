@@ -4,7 +4,7 @@ Todos los valores de este documento son **ficticios**: los reales los escribes t
 
 ## Cómo se cargan las variables
 
-1. `CursosApplication.main` llama a `loadDotenv()` **antes** de arrancar Spring. Busca un archivo `.env` en el directorio desde el que se ejecuta la aplicación (la carpeta `fs2-api`) con la librería `java-dotenv`.
+1. `SyncPassApplication.main` llama a `loadDotenv()` **antes** de arrancar Spring. Busca un archivo `.env` en el directorio desde el que se ejecuta la aplicación (la carpeta `fs2-api`) con la librería `java-dotenv`.
 2. Cada variable del `.env` se copia a una propiedad del sistema de Java **solo si** no existe ya como propiedad (`-D...`) ni como variable de entorno real.
 3. Spring resuelve los marcadores `${NOMBRE}` de `application.yml` y `application-prod.yml` contra esas propiedades.
 

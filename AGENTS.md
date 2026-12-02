@@ -18,7 +18,7 @@ EC2_HOST=<ip> SSH_KEY=<clave> bash deploy/subir-jar.sh    # despliegue (lo ejecu
 ## Estructura
 
 ```
-src/main/java/com/duoc/cursos/
+src/main/java/com/duoc/syncpass/
   <funcionalidad>/controller|service|dto   asistente, evento, proyecto, inscripcion, sync, informe
   model/ repository/ config/ exception/    entidades, acceso a datos, seguridad, errores
 src/main/resources/db/migration/           V1 … V5 (Flyway)
