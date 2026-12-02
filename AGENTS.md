@@ -4,8 +4,8 @@ API REST que autentica contra Amazon Cognito, guarda en PostgreSQL (Supabase) y 
 
 **Stack:** Java 21 · Spring Boot 4 · Spring Security (resource server JWT) · Spring Data JPA · Flyway · PostgreSQL · JUnit, MockMvc y H2
 
-Antes de tocar nada lee `docs/ia/REGLAS.md` y `docs/ia/CONTEXTO.md`; las decisiones ya tomadas están en `docs/ia/DECISIONES.md` y
-el estado del proyecto en `docs/ia/ROADMAP.md`.
+Antes de tocar nada lee `docs/REGLAS.md` y `docs/CONTEXTO.md`; las decisiones ya tomadas están en `docs/DECISIONES.md` y
+el estado del proyecto en `docs/ROADMAP.md`.
 
 ## Comandos
 
@@ -40,4 +40,4 @@ deploy/                                    systemd, API Gateway, scripts
 1. `./gradlew.bat clean build` sin fallos.
 2. Hay pruebas para lo nuevo y fallan si se rompe la regla a propósito.
 3. No se versionó ningún secreto, dato personal ni archivo de IDE.
-4. El README y `docs/ia/ROADMAP.md` reflejan lo hecho, y lo no comprobado está declarado.
+4. El README y `docs/ROADMAP.md` reflejan lo hecho, y lo no comprobado está declarado.
