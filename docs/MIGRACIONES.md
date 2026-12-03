@@ -16,9 +16,9 @@ Hasta ahora el esquema lo creaba Hibernate con `ddl-auto: update`. Desde la Fase
 **Comprobado** (pruebas automáticas, `./gradlew.bat test`):
 
 - Las migraciones se ejecutan sobre una base vacía y Hibernate las acepta con `ddl-auto=validate`
-  (`EsquemaCoincideConEntidadesTest`). Se verificó que la prueba falla si se renombra una columna.
+  (`SchemaMatchesEntitiesTest`). Se verificó que la prueba falla si se renombra una columna.
 - Una base con las tablas de `V1` y **sin** historial de Flyway se baselinea en la versión 1 y ejecuta solo `V2`
-  (`MigracionesFlywayTest`).
+  (`FlywayMigrationsTest`).
 - Los datos demo no se cargan sin el perfil `demo`, y cargarlos dos veces no duplica filas.
 
 **NO comprobado**: nada se ha ejecutado contra un PostgreSQL real ni contra Supabase. Las pruebas usan H2 en
@@ -54,7 +54,7 @@ where connamespace = 'public'::regnamespace
 Comparar con `V1` y con el DDL que Hibernate espera. Ese DDL se genera sin conectarse a ninguna base:
 
 ```
-./gradlew.bat test --tests "com.duoc.cursos.migration.EsquemaGeneradoTest"
+./gradlew.bat test --tests "com.duoc.syncpass.migration.GeneratedSchemaTest"
 ```
 
 y queda en `build/schema.sql`. Debe coincidir con lo que devuelven las consultas: `usuarios(id varchar(64),
@@ -94,7 +94,7 @@ de desplegar.
 
 - **No editar** una migración ya aplicada en una base real (cambiaría su checksum y `validate` fallaría).
   Cualquier cambio de esquema es una migración nueva (`V3__...`).
-- Si se modifica una entidad, `EsquemaCoincideConEntidadesTest` falla hasta que exista su migración.
+- Si se modifica una entidad, `SchemaMatchesEntitiesTest` falla hasta que exista su migración.
 - Las migraciones versionadas **no** contienen datos de demostración (hay una prueba que lo comprueba).
 
 ## Datos de demostración

@@ -26,8 +26,8 @@ debe avisar en lugar de seguirla en silencio.
 
 ### Específicas de la API
 
-- Toda ruta nueva se agrega a `SecurityConfig` con su rol y a `SyncSeguridadTest` (401 sin token, 403 con otro rol).
-- Los errores de negocio se expresan con excepciones (`ConflictoException`, `RecursoNoEncontradoException`), no con códigos mágicos.
+- Toda ruta nueva se agrega a `SecurityConfig` con su rol y a `SyncSecurityTest` (401 sin token, 403 con otro rol).
+- Los errores de negocio se expresan con excepciones (`ConflictException`, `RecordNotFoundException`), no con códigos mágicos.
 - El código de un asistente lo genera el servidor; el cliente no puede imponerlo.
 - No se registran tokens ni contraseñas en los logs.
 - La instancia necesita el rol IAM `LabInstanceProfile` para hablar con Cognito; su asociación la hace una persona.

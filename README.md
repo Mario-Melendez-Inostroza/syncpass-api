@@ -101,12 +101,12 @@ El backend está en **tres capas**, cada una con una sola responsabilidad. Una p
 
 | Capa | Qué hace | Ejemplo real en el código |
 |---|---|---|
-| **Controller** (`@RestController`) | Recibe la petición, valida el cuerpo y responde. Mapea errores a HTTP | `AsistenteController`: `GET/POST/PUT/DELETE /api/asistentes` |
-| **Service** (`@Service`) | La lógica del negocio y las transacciones | `AsistenteService`: genera el código `INS-######` y rechaza borrar a quien tiene asistencias |
-| **Repository** (`JpaRepository`) | Consultas a la base | `AsistenteRepository`: `findByUsuarioSub`, búsquedas por código |
-| **DTO** | El contrato JSON: lo que entra y sale. Separa la API de las tablas | `AsistenteAltaRequest` (entrada), `AsistenteFilaDto` (salida) |
-| **Model / Entity** (`@Entity`) | La tabla como clase | `Asistente`, `Proyecto`, `Evento`, `Asistencia`, `Encuesta`, `Inscripcion` |
-| **Excepciones** | Errores de negocio → respuesta clara | `GlobalExceptionHandler`: 404, 409 (`ConflictoException`), 400 de validación |
+| **Controller** (`@RestController`) | Recibe la petición, valida el cuerpo y responde. Mapea errores a HTTP | `AttendeeController`: `GET/POST/PUT/DELETE /api/asistentes` |
+| **Service** (`@Service`) | La lógica del negocio y las transacciones | `AttendeeService`: genera el código `INS-######` y rechaza borrar a quien tiene asistencias |
+| **Repository** (`JpaRepository`) | Consultas a la base | `AttendeeRepository`: `findByUsuarioSub`, búsquedas por código |
+| **DTO** | El contrato JSON: lo que entra y sale. Separa la API de las tablas | `AttendeeCreateRequest` (entrada), `AttendeeRowDto` (salida) |
+| **Model / Entity** (`@Entity`) | La tabla como clase | `Attendee`, `Project`, `Event`, `Attendance`, `Survey`, `Enrollment` |
+| **Excepciones** | Errores de negocio → respuesta clara | `GlobalExceptionHandler`: 404, 409 (`ConflictException`), 400 de validación |
 
 Por qué así: **cambiar una regla no toca el HTTP ni el SQL**, y cada capa se prueba por separado. Los controllers no hablan con
 la base, y los services no saben nada de HTTP. Los paquetes se agrupan por **funcionalidad** (`asistente/`, `evento/`,
@@ -150,7 +150,7 @@ Los tres mantenedores del coordinador se consumen desde la web y desde la app (p
 ## Pruebas y CI
 
 - **Pruebas:** `./gradlew.bat clean build`. Incluyen pruebas de cada capa: servicios, controllers con `MockMvc`, seguridad por
-  rol (incluida una **matriz de roles** que recorre las 24 rutas protegidas con 72 casos), tokens reales firmados contra un JWKS local, migraciones y contrato JSON: 297 pruebas, 0 fallos. Ver más abajo el detalle.
+  rol (incluida una **matriz de roles** que recorre las 24 rutas protegidas con 72 casos), tokens reales firmados contra un JWKS local, migraciones y contrato JSON: 298 pruebas, 0 fallos. Ver más abajo el detalle.
 - **GitHub Actions** (`.github/workflows/ci.yml`): en cada `push` a `main` y en cada Pull Request compila el proyecto con
   Java 21 y corre todas las pruebas. Si una falla, la PR sale en rojo antes de unirse.
 
@@ -251,7 +251,7 @@ Variables (solo los nombres; los valores van en tu `.env`, que **no se sube a Gi
 ## Detalle de las pruebas
 
 ```
-./gradlew.bat clean build      # 297 pruebas, 0 fallos; falla si la cobertura de líneas baja del 20 % (JaCoCo)
+./gradlew.bat clean build      # 298 pruebas, 0 fallos; falla si la cobertura de líneas baja del 20 % (JaCoCo)
 # Reporte HTML: build/reports/jacoco/test/html/index.html (hoy: 80 % de líneas, 85 % de instrucciones, 72 % de ramas)
 ```
 
@@ -278,7 +278,7 @@ Los secretos viven solo en `/etc/syncpass/syncpass.env` (root, `chmod 600`) dent
 
 - **Nunca** se versionan `.env`, `*.pem` ni claves (`.gitignore`). Si un secreto se filtra: rotarlo, no solo borrarlo.
 - El token se valida contra el *issuer* del User Pool; los roles salen de `cognito:groups`.
-- **Solo se aceptan *access tokens*** de Cognito emitidos para el App Client de esta API (`AccessTokenValidator`): se exige `token_use=access` y `client_id` igual a `AWS_COGNITO_CLIENT_ID`. Un *id token* o un token de otra aplicación responde 401. (El access token de Cognito no lleva `aud`; su equivalente es `client_id`.) Hay una prueba con tokens firmados de verdad (`TokensRealesIntegracionTest`).
+- **Solo se aceptan *access tokens*** de Cognito emitidos para el App Client de esta API (`AccessTokenValidator`): se exige `token_use=access` y `client_id` igual a `AWS_COGNITO_CLIENT_ID`. Un *id token* o un token de otra aplicación responde 401. (El access token de Cognito no lleva `aud`; su equivalente es `client_id`.) Hay una prueba con tokens firmados de verdad (`RealTokensIntegrationTest`).
 - `/api/sync/**` y `/api/notificar` son solo de MONITOR y COORDINADOR: una cuenta de asistente recibe 403.
 - `/api/auth/registro-asistente` es pública a propósito y solo puede crear el rol ASISTENTE (lo fija el servidor).
 - `/api/auth/registro` crea cuentas MONITOR: **exige el token de un COORDINADOR** (y además no se expone en API Gateway). Antes era
@@ -306,5 +306,5 @@ Proyecto del curso DSY1105 · Desarrollo de Aplicaciones Móviles · Duoc UC.
 | Integrante | GitHub | Aporte en este repositorio |
 |---|---|---|
 | Mario Meléndez | [Mario-Melendez-Inostroza](https://github.com/Mario-Melendez-Inostroza) | Desarrollo e integración del sistema |
-| Benjamín Canales | [bx1423](https://github.com/bx1423) | Pruebas del DTO del perfil del asistente (`MiPerfilDtoTest`) |
-| María José Huenul | [Monnacohu](https://github.com/Monnacohu) | Pruebas de los enums `TipoParticipante` y `EstadoInscripcion` (`TipoParticipanteTest`) |
+| Benjamín Canales | [bx1423](https://github.com/bx1423) | Pruebas del DTO del perfil del asistente (`MyProfileDtoTest`) |
+| María José Huenul | [Monnacohu](https://github.com/Monnacohu) | Pruebas de los enums `ParticipantType` y `EnrollmentStatus` (`ParticipantTypeTest`) |
